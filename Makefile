@@ -1,25 +1,20 @@
+SYSTEMC_HOME ?= $(firstword $(wildcard \
+/usr/local/systemc-3.0.2 /opt/systemc-2.3.3 /usr/local/systemc) /opt/systemc-2.3.3)
+SC_LIBDIR := $(firstword $(wildcard \
+$(SYSTEMC_HOME)/lib $(SYSTEMC_HOME)/lib64 $(SYSTEMC_HOME)/lib-linux64))
 
-CXX = g++
+CXX	= g++
+CXXFLAGS = -std=c++17 -Wall -Wextra -I$(SYSTEMC_HOME)/include
+LDFLAGS = -L$(SC_LIBDIR) -lsystemc -Wl,-rpath,$(SC_LIBDIR)
+SRC ?= hello.cpp
+run: sim
+	./sim
+sim: $(SRC)
+	$(CXX) $(CXXFLAGS) $(SRC) -o sim $(LDFLAGS)
 
-CXXFLAGS = -std=c++17 -I$(SYSTEMC_HOME)/include
-
-LDFLAGS = -L$(SYSTEMC_HOME)/lib-linux64 -Wl,-rpath,$(SYSTEMC_HOME)/lib-linux64
-
-LDLIBS = -lsystemc
-
-# Automatically select the .cpp file
-SOURCE = $(wildcard *.cpp)
-
-# Generate executable name from source filename
-TARGET = $(basename $(SOURCE))
-
-all: $(TARGET)
-
-$(TARGET): $(SOURCE)
-	$(CXX) $(CXXFLAGS) $< $(LDFLAGS) $(LDLIBS) -o $@
-
+%: %.cpp
+	$(CXX) $(CXXFLAGS) $< -o sim $(LDFLAGS)
+	./sim
 clean:
-	rm -f $(TARGET)
-
-.PHONY: all clean
-
+	rm -f sim *.vcd
+.PHONY: run clean
